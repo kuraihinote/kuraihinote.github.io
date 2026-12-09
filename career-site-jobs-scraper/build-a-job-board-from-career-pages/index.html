@@ -31,7 +31,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);marg
 <main>
 <h1>How to Build a Job Board from Company Career Pages (Greenhouse, Lever, Ashby, Workday)</h1>
 <p class="lede">The data side of a niche job board - collecting fresh jobs straight from employers&#x27; applicant tracking systems, deduplicating them and keeping them current.</p>
-<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in one run: title,...<br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
 <p>Niche job boards (remote-only, climate, Rust, new-grad...) live or die by fresh, accurate listings. The best source is the employer's own applicant tracking system (ATS), not other job boards: it's first, complete and has the real apply link.</p>
 <h2>1. Build the company list</h2>
 <p>Start with 50-500 companies in your niche and find each one's careers URL. Most will be on one of these:</p>
@@ -93,7 +93,7 @@ run = client.actor(&quot;viable_crewel/career-site-jobs-scraper&quot;).call(run_
 new_jobs = list(client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items())
 </code></pre>
 <p>Cost: $2.00 per 1,000 jobs. A 300-company board with monitoring on typically costs well under a dollar a day.</p>
-<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in one run: title,...<br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
 <div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/">How to Scrape Jobs from Greenhouse, Lever, Workday and 11 Other Careers Sites to CSV</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/greenhouse-jobs-to-google-sheets/">Greenhouse Jobs to Google Sheets - Export Any Company&#x27;s Job Board Daily</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/lever-postings-api/">Lever Postings API - Get Jobs from jobs.lever.co as JSON or CSV</a></li></ul></div>
 </main>
 <footer>
