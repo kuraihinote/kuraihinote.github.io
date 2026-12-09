@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram Channel Analytics with Python - Views, Reactions and Posting Times</title>
+<meta name="description" content="Measure any public Telegram channel&#x27;s engagement - views per post, reactions, best posting hours and top content - from exported data, no login needed.">
+<link rel="canonical" href="https://kuraihinote.github.io/telegram-channel-scraper/telegram-channel-analytics/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Telegram Channel Analytics with Python - Views, Reactions and Posting Times">
+<meta property="og:description" content="Measure any public Telegram channel&#x27;s engagement - views per post, reactions, best posting hours and top content - from exported data, no login needed.">
+<meta property="og:url" content="https://kuraihinote.github.io/telegram-channel-scraper/telegram-channel-analytics/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Telegram Channel Analytics with Python - Views, Reactions and Posting Times</h1>
+<p class="lede">Measure any public Telegram channel&#x27;s engagement - views per post, reactions, best posting hours and top content - from exported data, no login needed.</p>
+<div class="cta"><strong>Telegram Channel Scraper: Posts, Views &amp; Media, No Login</strong><br>Scrape posts from public Telegram channels without login: text, date, views, reactions, photos, videos, links, hashtags, forwards and channel subscribers. Search inside channels, d<br><a class="btn" href="https://apify.com/viable_crewel/telegram-channel-scraper">Open the tool on Apify</a></div>
+<p>Telegram's built-in statistics are only shown to channel admins, and only for big channels. If you want to benchmark competitors, or check a channel before buying an ad in it, you have to build the numbers yourself. Here's a quick way.</p>
+<h2>1. Get the data</h2>
+<p>Export the posts with the <strong><a href="https://apify.com/viable_crewel/telegram-channel-scraper">Telegram Channel Scraper</a></strong>, which reads the public web preview (no account):</p>
+<pre><code class="language-python">from apify_client import ApifyClient
+import pandas as pd
+
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/telegram-channel-scraper&quot;).call(run_input={
+    &quot;channels&quot;: [&quot;durov&quot;, &quot;telegram&quot;],
+    &quot;maxPostsPerChannel&quot;: 1000,
+    &quot;oldestPostDate&quot;: &quot;90 days&quot;,
+})
+df = pd.DataFrame(client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items())
+df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;])
+</code></pre>
+<h2>2. Engagement per channel</h2>
+<pre><code class="language-python">summary = df.groupby(&quot;channel&quot;).agg(
+    posts=(&quot;postId&quot;, &quot;count&quot;),
+    subscribers=(&quot;channelSubscribers&quot;, &quot;max&quot;),
+    median_views=(&quot;views&quot;, &quot;median&quot;),
+    median_reactions=(&quot;reactionsTotal&quot;, &quot;median&quot;),
+)
+summary[&quot;view_rate&quot;] = summary[&quot;median_views&quot;] / summary[&quot;subscribers&quot;]
+print(summary.sort_values(&quot;view_rate&quot;, ascending=False))
+</code></pre>
+<p><code>view_rate</code> (median views ÷ subscribers) is the best single signal of a channel's real reach. Channels with bought subscribers usually score very low.</p>
+<h2>3. When to post</h2>
+<pre><code class="language-python">df[&quot;hour&quot;] = df[&quot;date&quot;].dt.hour
+print(df.groupby(&quot;hour&quot;)[&quot;views&quot;].median())
+</code></pre>
+<h2>4. What works</h2>
+<pre><code class="language-python">print(df.groupby(&quot;mediaType&quot;)[&quot;views&quot;].median())
+print(df.nlargest(10, &quot;views&quot;)[[&quot;channel&quot;, &quot;date&quot;, &quot;views&quot;, &quot;text&quot;]])
+</code></pre>
+<h2>Fields available</h2>
+<p><code>views</code>, <code>reactionsTotal</code>, <code>reactions</code> (per emoji), <code>paidReactions</code>, <code>mediaType</code>, <code>hashtags</code>, <code>links</code>, <code>forwardedFrom</code> and <code>isEdited</code>, plus the channel's <code>channelSubscribers</code>.</p>
+<p>Price: $1.00 per 1,000 posts. Public channels only.</p>
+<div class="cta"><strong>Telegram Channel Scraper: Posts, Views &amp; Media, No Login</strong><br>Scrape posts from public Telegram channels without login: text, date, views, reactions, photos, videos, links, hashtags, forwards and channel subscribers. Search inside channels, d<br><a class="btn" href="https://apify.com/viable_crewel/telegram-channel-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/telegram-channel-scraper/">How to Export Telegram Channel Posts to CSV (No API Key, No Login)</a></li><li><a href="https://kuraihinote.github.io/telegram-channel-scraper/export-telegram-channel-to-csv/">How to Export a Telegram Channel&#x27;s Messages to CSV or Excel (No API Key, No Login)</a></li><li><a href="https://kuraihinote.github.io/telegram-channel-scraper/monitor-telegram-channels-for-keywords/">Monitor Telegram Channels for Keywords and Get Alerts (No Bot Admin Rights Needed)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

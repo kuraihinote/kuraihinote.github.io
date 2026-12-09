@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get App Store and Google Play Top Charts and Search Results as Data</title>
+<meta name="description" content="Export the top free, paid and grossing apps per category and country, or every app that ranks for a keyword, with ratings, installs, price and developer.">
+<link rel="canonical" href="https://kuraihinote.github.io/app-reviews-scraper/app-store-top-charts-data/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Get App Store and Google Play Top Charts and Search Results as Data">
+<meta property="og:description" content="Export the top free, paid and grossing apps per category and country, or every app that ranks for a keyword, with ratings, installs, price and developer.">
+<meta property="og:url" content="https://kuraihinote.github.io/app-reviews-scraper/app-store-top-charts-data/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Get App Store and Google Play Top Charts and Search Results as Data</h1>
+<p class="lede">Export the top free, paid and grossing apps per category and country, or every app that ranks for a keyword, with ratings, installs, price and developer.</p>
+<div class="cta"><strong>App Store &amp; Google Play Scraper: Reviews, Apps &amp; Charts</strong><br>Scrape the Apple App Store and Google Play in one tool: reviews, full app details (rating, installs, price, version), keyword search results and top charts (free, paid, grossing) b<br><a class="btn" href="https://apify.com/viable_crewel/app-reviews-scraper">Open the tool on Apify</a></div>
+<p>App store optimisation (ASO) and market research start with the same two questions: who is in the top charts of my category, and who ranks for my keywords? Both are visible in the stores, but not exportable.</p>
+<h2>Top charts</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/app-reviews-scraper">App Store &amp; Google Play Reviews Scraper</a></strong>.</li>
+<li>Set <strong>What to scrape</strong> to <code>topCharts</code>.</li>
+<li>Pick a <strong>Chart</strong> (<code>topFree</code>, <code>topPaid</code> or <code>topGrossing</code>), a <strong>Chart category</strong> (e.g. <code>FINANCE</code>, <code>HEALTH_AND_FITNESS</code>, <code>GAME</code>), <strong>Stores</strong> and <strong>Country</strong>.</li>
+<li>Set <strong>Max apps per search or chart</strong> and click <strong>Start</strong>.</li>
+</ol>
+<h2>Keyword search results</h2>
+<p>Set <strong>What to scrape</strong> to <code>search</code> and enter <strong>Search keywords</strong>, e.g. <code>habit tracker</code> or <code>budget app</code>. You get the apps in the order each store ranks them, with the <code>rank</code> and <code>searchTerm</code> on every row.</p>
+<h2>What each app row contains</h2>
+<ul>
+<li><code>rank</code>, <code>store</code>, <code>appName</code>, <code>developer</code>, <code>category</code>;</li>
+<li><code>rating</code>, <code>ratingCount</code>, <code>installs</code> (Google Play);</li>
+<li><code>free</code>, <code>price</code>, <code>formattedPrice</code>, <code>inAppPurchases</code>;</li>
+<li><code>version</code>, <code>released</code>, <code>updated</code>, <code>appUrl</code>.</li>
+</ul>
+<p>Turn on <strong>Full details for Google Play results</strong> for the description, release notes, rating histogram, screenshots and content rating. <code>appDetails</code> mode returns the same for a list of specific apps.</p>
+<h2>Track it over time</h2>
+<p>Schedule the task daily and keep each run's dataset. Comparing <code>rank</code> per day gives you chart movement for your category or keyword. That's the core of most paid ASO trackers.</p>
+<pre><code class="language-python">from apify_client import ApifyClient
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/app-reviews-scraper&quot;).call(run_input={
+    &quot;mode&quot;: &quot;search&quot;, &quot;searchTerms&quot;: [&quot;habit tracker&quot;], &quot;stores&quot;: [&quot;googlePlay&quot;, &quot;appStore&quot;], &quot;maxResults&quot;: 50, &quot;country&quot;: &quot;us&quot;,
+})
+for app in client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items():
+    print(app[&quot;store&quot;], app[&quot;rank&quot;], app[&quot;appName&quot;], app.get(&quot;rating&quot;))
+</code></pre>
+<p>Price: $0.30 per 1,000 app records.</p>
+<div class="cta"><strong>App Store &amp; Google Play Scraper: Reviews, Apps &amp; Charts</strong><br>Scrape the Apple App Store and Google Play in one tool: reviews, full app details (rating, installs, price, version), keyword search results and top charts (free, paid, grossing) b<br><a class="btn" href="https://apify.com/viable_crewel/app-reviews-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/app-reviews-scraper/">How to Export Google Play and App Store Reviews to CSV (No Code)</a></li><li><a href="https://kuraihinote.github.io/app-reviews-scraper/export-app-store-reviews-to-csv/">How to Export App Store and Google Play Reviews to CSV (Any App, Any Country)</a></li><li><a href="https://kuraihinote.github.io/app-reviews-scraper/analyze-app-reviews-python/">Analyze App Reviews with Python - Find What Users Complain About, by Version</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyze App Reviews with Python - Find What Users Complain About, by Version</title>
+<meta name="description" content="Turn thousands of App Store and Google Play reviews into a list of top complaints, rating trends per app version and the bugs that came with the last release.">
+<link rel="canonical" href="https://kuraihinote.github.io/app-reviews-scraper/analyze-app-reviews-python/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Analyze App Reviews with Python - Find What Users Complain About, by Version">
+<meta property="og:description" content="Turn thousands of App Store and Google Play reviews into a list of top complaints, rating trends per app version and the bugs that came with the last release.">
+<meta property="og:url" content="https://kuraihinote.github.io/app-reviews-scraper/analyze-app-reviews-python/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Analyze App Reviews with Python - Find What Users Complain About, by Version</h1>
+<p class="lede">Turn thousands of App Store and Google Play reviews into a list of top complaints, rating trends per app version and the bugs that came with the last release.</p>
+<div class="cta"><strong>App Store &amp; Google Play Scraper: Reviews, Apps &amp; Charts</strong><br>Scrape the Apple App Store and Google Play in one tool: reviews, full app details (rating, installs, price, version), keyword search results and top charts (free, paid, grossing) b<br><a class="btn" href="https://apify.com/viable_crewel/app-reviews-scraper">Open the tool on Apify</a></div>
+<p>Star ratings tell you <em>that</em> users are unhappy; review text tells you <em>why</em>. Here's a small pandas workflow that answers the useful questions: what do people complain about, and did the last release make it better or worse?</p>
+<h2>1. Get the reviews</h2>
+<pre><code class="language-python">from apify_client import ApifyClient
+import pandas as pd
+
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/app-reviews-scraper&quot;).call(run_input={
+    &quot;mode&quot;: &quot;reviews&quot;,
+    &quot;apps&quot;: [&quot;https://play.google.com/store/apps/details?id=com.spotify.music&quot;],
+    &quot;maxReviewsPerApp&quot;: 5000,
+    &quot;sort&quot;: &quot;newest&quot;,
+})
+df = pd.DataFrame(client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items())
+df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;])
+</code></pre>
+<p>The <strong><a href="https://apify.com/viable_crewel/app-reviews-scraper">App Store &amp; Google Play Reviews Scraper</a></strong> returns <code>rating</code>, <code>text</code>, <code>date</code>, <code>appVersion</code>, <code>helpfulCount</code> and <code>developerReply</code> for each review.</p>
+<h2>2. Rating by app version</h2>
+<pre><code class="language-python">by_version = df.groupby(&quot;appVersion&quot;).agg(reviews=(&quot;rating&quot;, &quot;size&quot;), avg=(&quot;rating&quot;, &quot;mean&quot;))
+print(by_version[by_version.reviews &gt;= 50].sort_index().tail(10))
+</code></pre>
+<p>A version whose average drops sharply is your regression.</p>
+<h2>3. What the 1-2 star reviews mention</h2>
+<pre><code class="language-python">from sklearn.feature_extraction.text import CountVectorizer
+
+bad = df[df.rating &lt;= 2][&quot;text&quot;].dropna()
+vec = CountVectorizer(ngram_range=(2, 3), stop_words=&quot;english&quot;, min_df=5)
+counts = vec.fit_transform(bad).sum(axis=0).A1
+top = sorted(zip(vec.get_feature_names_out(), counts), key=lambda x: -x[1])[:25]
+for phrase, n in top:
+    print(n, phrase)
+</code></pre>
+<p>Phrases like "keeps crashing", "after update" or "too many ads" surface right away.</p>
+<h2>4. Are complaints answered?</h2>
+<pre><code class="language-python">print(df[df.rating &lt;= 2][&quot;developerReply&quot;].notna().mean())
+</code></pre>
+<h2>Tips</h2>
+<ul>
+<li>Use <strong>Star ratings</strong> = <code>["1", "2"]</code> in the input to fetch only negative reviews.</li>
+<li>Use <strong>Oldest review date</strong> to compare the weeks before and after a release.</li>
+<li>Run competitors through the same script for a side-by-side view.</li>
+</ul>
+<p>Price: $0.10 per 1,000 reviews.</p>
+<div class="cta"><strong>App Store &amp; Google Play Scraper: Reviews, Apps &amp; Charts</strong><br>Scrape the Apple App Store and Google Play in one tool: reviews, full app details (rating, installs, price, version), keyword search results and top charts (free, paid, grossing) b<br><a class="btn" href="https://apify.com/viable_crewel/app-reviews-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/app-reviews-scraper/">How to Export Google Play and App Store Reviews to CSV (No Code)</a></li><li><a href="https://kuraihinote.github.io/app-reviews-scraper/export-app-store-reviews-to-csv/">How to Export App Store and Google Play Reviews to CSV (Any App, Any Country)</a></li><li><a href="https://kuraihinote.github.io/app-reviews-scraper/app-store-top-charts-data/">Get App Store and Google Play Top Charts and Search Results as Data</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

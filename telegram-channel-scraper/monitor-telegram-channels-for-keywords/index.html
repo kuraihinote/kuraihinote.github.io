@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor Telegram Channels for Keywords and Get Alerts (No Bot Admin Rights Needed)</title>
+<meta name="description" content="Watch public Telegram channels for a brand, ticker, CVE or any keyword, and get only the new matching posts in Slack, email or a webhook.">
+<link rel="canonical" href="https://kuraihinote.github.io/telegram-channel-scraper/monitor-telegram-channels-for-keywords/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Monitor Telegram Channels for Keywords and Get Alerts (No Bot Admin Rights Needed)">
+<meta property="og:description" content="Watch public Telegram channels for a brand, ticker, CVE or any keyword, and get only the new matching posts in Slack, email or a webhook.">
+<meta property="og:url" content="https://kuraihinote.github.io/telegram-channel-scraper/monitor-telegram-channels-for-keywords/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Monitor Telegram Channels for Keywords and Get Alerts (No Bot Admin Rights Needed)</h1>
+<p class="lede">Watch public Telegram channels for a brand, ticker, CVE or any keyword, and get only the new matching posts in Slack, email or a webhook.</p>
+<div class="cta"><strong>Telegram Channel Scraper: Posts, Views &amp; Media, No Login</strong><br>Scrape posts from public Telegram channels without login: text, date, views, reactions, photos, videos, links, hashtags, forwards and channel subscribers. Search inside channels, d<br><a class="btn" href="https://apify.com/viable_crewel/telegram-channel-scraper">Open the tool on Apify</a></div>
+<p>A Telegram bot only sees messages in channels where it's an admin, so you can't use one to watch other people's channels. A user-account client (Telethon, TDLib) can, but needs a phone number and a session that can get flagged.</p>
+<p>For <strong>public</strong> channels there's a simpler path: poll their public web preview (<code>t.me/s/&lt;channel&gt;</code>) and keep only new, matching posts.</p>
+<h2>Setup</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/telegram-channel-scraper">Telegram Channel Scraper</a></strong>.</li>
+<li>Add the channels to watch in <strong>Channels</strong> (usernames or <code>t.me</code> links).</li>
+<li>Put your keyword in <strong>Search inside channels</strong>, e.g. a brand name, <code>$TSLA</code> or <code>CVE-2026</code>. This uses Telegram's own in-channel search.</li>
+<li>Turn on <strong>Only new posts (monitoring mode)</strong>. Each run returns only posts it hasn't delivered before.</li>
+<li>Save as a task and add a <strong>Schedule</strong>, e.g. every hour.</li>
+</ol>
+<h2>Get the alerts</h2>
+<p>On the task's <strong>Integrations</strong> tab:</p>
+<ul>
+<li><strong>Slack</strong>: post a message when a run finishes.</li>
+<li><strong>Webhook</strong>: send each finished run to Zapier, Make, n8n or your own code.</li>
+</ul>
+<p>A small handler that forwards new matches:</p>
+<pre><code class="language-python">from apify_client import ApifyClient
+import requests
+
+def on_run_finished(payload):
+    client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+    for post in client.dataset(payload[&quot;resource&quot;][&quot;defaultDatasetId&quot;]).iterate_items():
+        requests.post(SLACK_WEBHOOK, json={&quot;text&quot;: f'{post[&quot;channel&quot;]} ({post[&quot;views&quot;]} views): {post[&quot;text&quot;][:300]}\n{post[&quot;postUrl&quot;]}'})
+</code></pre>
+<h2>What each alert contains</h2>
+<p><code>channel</code>, <code>date</code>, <code>text</code>, <code>views</code>, <code>reactionsTotal</code>, <code>hashtags</code>, <code>links</code>, <code>mediaType</code> and a direct <code>postUrl</code>, so you can open the post in one click.</p>
+<h2>Cost</h2>
+<p>$1.00 per 1,000 posts. With monitoring mode on, you only pay for new posts, typically a few cents a day even across dozens of channels.</p>
+<p>Only public channels with the web preview enabled can be read this way. Private channels and groups are out of scope.</p>
+<div class="cta"><strong>Telegram Channel Scraper: Posts, Views &amp; Media, No Login</strong><br>Scrape posts from public Telegram channels without login: text, date, views, reactions, photos, videos, links, hashtags, forwards and channel subscribers. Search inside channels, d<br><a class="btn" href="https://apify.com/viable_crewel/telegram-channel-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/telegram-channel-scraper/">How to Export Telegram Channel Posts to CSV (No API Key, No Login)</a></li><li><a href="https://kuraihinote.github.io/telegram-channel-scraper/export-telegram-channel-to-csv/">How to Export a Telegram Channel&#x27;s Messages to CSV or Excel (No API Key, No Login)</a></li><li><a href="https://kuraihinote.github.io/telegram-channel-scraper/telegram-channel-analytics/">Telegram Channel Analytics with Python - Views, Reactions and Posting Times</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

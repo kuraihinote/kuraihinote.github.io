@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Export App Store and Google Play Reviews to CSV (Any App, Any Country)</title>
+<meta name="description" content="Download the reviews of any iOS or Android app - rating, text, version, date and developer reply - into a spreadsheet, without being the app&#x27;s developer.">
+<link rel="canonical" href="https://kuraihinote.github.io/app-reviews-scraper/export-app-store-reviews-to-csv/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Export App Store and Google Play Reviews to CSV (Any App, Any Country)">
+<meta property="og:description" content="Download the reviews of any iOS or Android app - rating, text, version, date and developer reply - into a spreadsheet, without being the app&#x27;s developer.">
+<meta property="og:url" content="https://kuraihinote.github.io/app-reviews-scraper/export-app-store-reviews-to-csv/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>How to Export App Store and Google Play Reviews to CSV (Any App, Any Country)</h1>
+<p class="lede">Download the reviews of any iOS or Android app - rating, text, version, date and developer reply - into a spreadsheet, without being the app&#x27;s developer.</p>
+<div class="cta"><strong>App Store &amp; Google Play Scraper: Reviews, Apps &amp; Charts</strong><br>Scrape the Apple App Store and Google Play in one tool: reviews, full app details (rating, installs, price, version), keyword search results and top charts (free, paid, grossing) b<br><a class="btn" href="https://apify.com/viable_crewel/app-reviews-scraper">Open the tool on Apify</a></div>
+<p>App Store Connect and the Google Play Console only show reviews for your own apps, and their exports are clumsy. To analyse a competitor's reviews, or your own reviews across countries, here's a faster way.</p>
+<h2>Steps</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/app-reviews-scraper">App Store &amp; Google Play Reviews Scraper</a></strong> and click <strong>Try for free</strong>.</li>
+<li>Keep <strong>What to scrape</strong> on <code>reviews</code>.</li>
+<li>In <strong>Apps</strong>, paste store links, e.g. <code>https://apps.apple.com/us/app/whatsapp-messenger/id310633997</code> or <code>https://play.google.com/store/apps/details?id=com.whatsapp</code>. Both stores in one run is fine.</li>
+<li>Set <strong>Max reviews per app</strong>, <strong>Sort order</strong> (<code>newest</code> or <code>mostRelevant</code>), and optionally <strong>Star ratings</strong> (e.g. only 1 and 2 stars) and <strong>Oldest review date</strong>.</li>
+<li>Pick the <strong>Country</strong>: reviews are per storefront.</li>
+<li>Click <strong>Start</strong>, then <strong>Export</strong> → CSV or Excel.</li>
+</ol>
+<h2>Columns</h2>
+<p><code>store</code>, <code>appName</code>, <code>rating</code>, <code>title</code>, <code>text</code>, <code>date</code>, <code>appVersion</code>, <code>helpfulCount</code>, <code>developerReply</code>, <code>developerReplyDate</code>, <code>country</code>, <code>language</code>, <code>reviewId</code>.</p>
+<h2>From code</h2>
+<pre><code class="language-python">from apify_client import ApifyClient
+import pandas as pd
+
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/app-reviews-scraper&quot;).call(run_input={
+    &quot;mode&quot;: &quot;reviews&quot;,
+    &quot;apps&quot;: [&quot;https://play.google.com/store/apps/details?id=com.whatsapp&quot;],
+    &quot;maxReviewsPerApp&quot;: 2000,
+    &quot;sort&quot;: &quot;newest&quot;,
+    &quot;country&quot;: &quot;us&quot;,
+})
+pd.DataFrame(client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items()).to_csv(&quot;reviews.csv&quot;, index=False)
+</code></pre>
+<h2>Limits</h2>
+<p>The App Store's public review feed returns at most about 500 recent reviews per app and country. Google Play goes much deeper. Run several countries to widen the App Store sample.</p>
+<p>Price: $0.10 per 1,000 reviews.</p>
+<div class="cta"><strong>App Store &amp; Google Play Scraper: Reviews, Apps &amp; Charts</strong><br>Scrape the Apple App Store and Google Play in one tool: reviews, full app details (rating, installs, price, version), keyword search results and top charts (free, paid, grossing) b<br><a class="btn" href="https://apify.com/viable_crewel/app-reviews-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/app-reviews-scraper/">How to Export Google Play and App Store Reviews to CSV (No Code)</a></li><li><a href="https://kuraihinote.github.io/app-reviews-scraper/analyze-app-reviews-python/">Analyze App Reviews with Python - Find What Users Complain About, by Version</a></li><li><a href="https://kuraihinote.github.io/app-reviews-scraper/app-store-top-charts-data/">Get App Store and Google Play Top Charts and Search Results as Data</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

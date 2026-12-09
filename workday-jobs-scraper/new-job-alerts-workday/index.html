@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Alerts When a Company Posts a New Job on Workday</title>
+<meta name="description" content="Watch any company&#x27;s myworkdayjobs.com careers site and get new postings by email, Slack or webhook within hours.">
+<link rel="canonical" href="https://kuraihinote.github.io/workday-jobs-scraper/new-job-alerts-workday/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Get Alerts When a Company Posts a New Job on Workday">
+<meta property="og:description" content="Watch any company&#x27;s myworkdayjobs.com careers site and get new postings by email, Slack or webhook within hours.">
+<meta property="og:url" content="https://kuraihinote.github.io/workday-jobs-scraper/new-job-alerts-workday/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Get Alerts When a Company Posts a New Job on Workday</h1>
+<p class="lede">Watch any company&#x27;s myworkdayjobs.com careers site and get new postings by email, Slack or webhook within hours.</p>
+<div class="cta"><strong>Workday Jobs Scraper: Any myworkdayjobs.com Careers Site</strong><br>Scrape job listings from any company careers site on Workday (myworkdayjobs.com): title, locations, posting date, description and more. Keyword, location and date filters plus moni<br><a class="btn" href="https://apify.com/viable_crewel/workday-jobs-scraper">Open the tool on Apify</a></div>
+<p>Many large employers hire through Workday, and their careers sites don't send alerts unless you create an account on each one. Here's how to watch as many Workday sites as you like and get only the new postings.</p>
+<h2>The setup</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/workday-jobs-scraper">Workday Jobs Scraper</a></strong>.</li>
+<li>Add every careers URL you want to watch to <strong>Workday careers URLs</strong>.</li>
+<li>Narrow it down if you like:</li>
+<li><strong>Search keywords</strong>: e.g. <code>data engineer</code> (Workday's own search).</li>
+<li><strong>Location contains</strong>: e.g. <code>Remote</code>, <code>Berlin</code>, <code>India</code>.</li>
+<li>Turn on <strong>Only new jobs (monitoring mode)</strong>. The Actor remembers which jobs it already delivered, so each run returns only postings it hasn't seen before.</li>
+<li>Save it as a task and add a <strong>Schedule</strong> (every 6 hours or daily).</li>
+</ol>
+<p>The first run returns everything currently open. Later runs return only what's new.</p>
+<h2>Where the alerts go</h2>
+<p>On the task's <strong>Integrations</strong> tab you can connect:</p>
+<ul>
+<li><strong>Slack</strong> or <strong>Gmail</strong>: a message when a run finishes.</li>
+<li><strong>Webhook</strong>: send the run to Zapier, Make, n8n or your own endpoint, and fetch the new rows from the dataset there.</li>
+</ul>
+<p>A minimal webhook handler in Python:</p>
+<pre><code class="language-python">from apify_client import ApifyClient
+
+def handle(payload):
+    client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+    dataset_id = payload[&quot;resource&quot;][&quot;defaultDatasetId&quot;]
+    for job in client.dataset(dataset_id).iterate_items():
+        print(f'{job[&quot;company&quot;]}: {job[&quot;title&quot;]} ({job[&quot;location&quot;]}) {job[&quot;url&quot;]}')
+</code></pre>
+<h2>Why not just check the site?</h2>
+<ul>
+<li>Workday shows "Posted 30+ Days Ago" instead of dates, and new jobs are easy to miss in long lists.</li>
+<li>The scraper reads the exact <code>postedDate</code> and full details, so you can filter precisely, e.g. <strong>Posted within (days)</strong> = 1.</li>
+<li>One schedule covers dozens of companies.</li>
+</ul>
+<p>It costs $2.50 per 1,000 jobs delivered. With monitoring mode on you only pay for the new ones.</p>
+<div class="cta"><strong>Workday Jobs Scraper: Any myworkdayjobs.com Careers Site</strong><br>Scrape job listings from any company careers site on Workday (myworkdayjobs.com): title, locations, posting date, description and more. Keyword, location and date filters plus moni<br><a class="btn" href="https://apify.com/viable_crewel/workday-jobs-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/workday-jobs-scraper/">How to Scrape Workday Job Postings (myworkdayjobs.com) to CSV or Excel</a></li><li><a href="https://kuraihinote.github.io/workday-jobs-scraper/workday-jobs-api/">Workday Jobs API - Get Job Postings from Any myworkdayjobs.com Site as JSON</a></li><li><a href="https://kuraihinote.github.io/workday-jobs-scraper/workday-jobs-to-google-sheets/">How to Send Workday Job Postings to Google Sheets Automatically</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenhouse Jobs to Google Sheets - Export Any Company&#x27;s Job Board Daily</title>
+<meta name="description" content="Put the open roles from any Greenhouse job board (and Lever, Ashby and 11 more ATSs) into a Google Sheet that updates itself.">
+<link rel="canonical" href="https://kuraihinote.github.io/career-site-jobs-scraper/greenhouse-jobs-to-google-sheets/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Greenhouse Jobs to Google Sheets - Export Any Company&#x27;s Job Board Daily">
+<meta property="og:description" content="Put the open roles from any Greenhouse job board (and Lever, Ashby and 11 more ATSs) into a Google Sheet that updates itself.">
+<meta property="og:url" content="https://kuraihinote.github.io/career-site-jobs-scraper/greenhouse-jobs-to-google-sheets/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Greenhouse Jobs to Google Sheets - Export Any Company&#x27;s Job Board Daily</h1>
+<p class="lede">Put the open roles from any Greenhouse job board (and Lever, Ashby and 11 more ATSs) into a Google Sheet that updates itself.</p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<p>Thousands of startups and tech companies list their jobs on Greenhouse (<code>boards.greenhouse.io/&lt;company&gt;</code> or <code>job-boards.greenhouse.io/&lt;company&gt;</code>). If you track hiring at a list of companies, a spreadsheet is the most practical format. Here's a setup that keeps it current.</p>
+<h2>Option A: one company, no tools</h2>
+<p>Greenhouse has a public JSON feed per board, and Google Sheets can't read JSON directly. So for a quick look, open:</p>
+<pre><code>https://boards-api.greenhouse.io/v1/boards/&lt;company&gt;/jobs
+</code></pre>
+<p>That works for one board. It gets painful with 20 companies on different ATSs.</p>
+<h2>Option B: many companies, any ATS, automatic</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/career-site-jobs-scraper">Career Site Jobs Scraper</a></strong>.</li>
+<li>Paste the careers URLs into <strong>Careers site URLs</strong>, e.g. <code>https://job-boards.greenhouse.io/airbnb</code>, <code>https://jobs.lever.co/palantir</code> and <code>https://jobs.ashbyhq.com/openai</code>. Mixing platforms is fine: it detects Greenhouse, Lever, Ashby, Workday, Oracle, Taleo, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR.</li>
+<li>Optional filters: <strong>Search keywords</strong>, <strong>Location contains</strong>, <strong>Department or team contains</strong>, <strong>Remote jobs only</strong>, <strong>Posted within (days)</strong>.</li>
+<li>Run it, then <strong>Save as a new task</strong>.</li>
+</ol>
+<p>Then put this in cell A1 of your sheet:</p>
+<pre><code>=IMPORTDATA(&quot;https://api.apify.com/v2/actor-tasks/YOUR_TASK_ID/runs/last/dataset/items?format=csv&amp;fields=company,platform,title,location,workplaceType,postedDate,salaryText,url&amp;token=YOUR_TOKEN&quot;)
+</code></pre>
+<p>Use a limited-permission token, because the formula is visible to anyone with access to the sheet. Alternatively, connect the task to the free <strong>Google Sheets Import &amp; Export</strong> Actor under <strong>Integrations</strong>.</p>
+<p>Finally, add a daily <strong>Schedule</strong> to the task. The sheet refreshes with the latest run.</p>
+<h2>Columns you get</h2>
+<p><code>company</code>, <code>platform</code>, <code>title</code>, <code>location</code>, <code>workplaceType</code> (remote, hybrid, on-site), <code>postedDate</code>, <code>salaryText</code> and the job <code>url</code>. The full view adds <code>department</code>, <code>team</code>, <code>employmentType</code>, <code>salaryMin</code>/<code>salaryMax</code>/<code>salaryCurrency</code>, and the <code>description</code>.</p>
+<h2>Only new jobs</h2>
+<p>Turn on <strong>Only new jobs (monitoring mode)</strong> and the sheet (with the Google Sheets Import &amp; Export Actor in append mode) becomes a running log of new openings.</p>
+<p>Price: $2.00 per 1,000 jobs delivered.</p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/">How to Scrape Jobs from Greenhouse, Lever, Workday and 11 Other Careers Sites to CSV</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/lever-postings-api/">Lever Postings API - Get Jobs from jobs.lever.co as JSON or CSV</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/build-a-job-board-from-career-pages/">How to Build a Job Board from Company Career Pages (Greenhouse, Lever, Ashby, Workday)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

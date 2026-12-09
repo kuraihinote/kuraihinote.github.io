@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Scrape Jobs from Greenhouse, Lever, Workday and 11 Other Careers Sites to CSV</title>
+<meta name="description" content="Turn company careers pages (Greenhouse, Lever, Ashby, Workday, Workable, Personio and more) into one clean job dataset with salary, location and remote status.">
+<link rel="canonical" href="https://kuraihinote.github.io/career-site-jobs-scraper/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Scrape Jobs from Greenhouse, Lever, Workday and 11 Other Careers Sites to CSV">
+<meta property="og:description" content="Turn company careers pages (Greenhouse, Lever, Ashby, Workday, Workable, Personio and more) into one clean job dataset with salary, location and remote status.">
+<meta property="og:url" content="https://kuraihinote.github.io/career-site-jobs-scraper/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>How to Scrape Jobs from Greenhouse, Lever, Workday and 11 Other Careers Sites to CSV</h1>
+<p class="lede">Turn company careers pages (Greenhouse, Lever, Ashby, Workday, Workable, Personio and more) into one clean job dataset with salary, location and remote status.</p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<p>If you build a job board, track hiring at target accounts, or research salaries, you end up copying jobs from careers pages. Most of those pages run on a handful of applicant tracking systems (ATS): Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR, Breezy HR, Oracle Recruiting Cloud and Taleo. Each formats jobs differently.</p>
+<p>This tutorial shows how to pull jobs from all of them into <strong>one CSV with the same columns</strong>, without code.</p>
+<h2>What you get</h2>
+<p>One row per job, whatever the platform:</p>
+<ul>
+<li><code>company</code>, <code>platform</code>, <code>title</code>, <code>url</code>, <code>applyUrl</code></li>
+<li><code>location</code>, <code>locations</code>, <code>country</code>, <code>countryCode</code></li>
+<li><code>remote</code> (true/false) and <code>workplaceType</code> (Remote, Hybrid, On-site)</li>
+<li><code>employmentType</code>, <code>department</code>, <code>team</code></li>
+<li><code>postedDate</code></li>
+<li><code>salaryMin</code>, <code>salaryMax</code>, <code>salaryCurrency</code>, <code>salaryPeriod</code>, <code>salaryText</code> (when the company publishes pay)</li>
+<li><code>description</code> (plain text) and <code>descriptionHtml</code></li>
+</ul>
+<h2>Step 1: Find the careers URLs</h2>
+<p>Open a company's careers page and click any job. Look at the address bar:</p>
+<table>
+<thead>
+<tr>
+<th>If the URL contains</th>
+<th>It's</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>job-boards.greenhouse.io/...</code></td>
+<td>Greenhouse</td>
+</tr>
+<tr>
+<td><code>jobs.lever.co/...</code></td>
+<td>Lever</td>
+</tr>
+<tr>
+<td><code>jobs.ashbyhq.com/...</code></td>
+<td>Ashby</td>
+</tr>
+<tr>
+<td><code>*.myworkdayjobs.com/...</code></td>
+<td>Workday</td>
+</tr>
+<tr>
+<td><code>apply.workable.com/...</code></td>
+<td>Workable</td>
+</tr>
+<tr>
+<td><code>*.recruitee.com</code></td>
+<td>Recruitee</td>
+</tr>
+<tr>
+<td><code>*.jobs.personio.de</code></td>
+<td>Personio</td>
+</tr>
+<tr>
+<td><code>*.teamtailor.com</code></td>
+<td>Teamtailor</td>
+</tr>
+<tr>
+<td><code>ats.rippling.com/...</code></td>
+<td>Rippling</td>
+</tr>
+<tr>
+<td><code>*.bamboohr.com/careers</code></td>
+<td>BambooHR</td>
+</tr>
+<tr>
+<td><code>*.breezy.hr</code></td>
+<td>Breezy HR</td>
+</tr>
+<tr>
+<td><code>*.oraclecloud.com/hcmUI/CandidateExperience/.../sites/&lt;site&gt;</code></td>
+<td>Oracle Recruiting Cloud (JPMorgan Chase, Oracle ...)</td>
+</tr>
+<tr>
+<td><code>.../careersection/&lt;section&gt;/jobsearch.ftl</code></td>
+<td>Taleo</td>
+</tr>
+</tbody>
+</table>
+<p>A link to a single job works too: the scraper works out the whole careers site from it.</p>
+<h2>Step 2: Run the scraper</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/career-site-jobs-scraper">Career Site Jobs Scraper</a></strong> and click <strong>Try for free</strong>.</li>
+<li>Paste your URLs into <strong>Start URLs</strong>, mixed in any order:
+   <code>https://jobs.ashbyhq.com/openai
+   https://job-boards.greenhouse.io/airbnb
+   https://jobs.lever.co/palantir
+   https://apply.workable.com/huggingface/
+   https://westwing.jobs.personio.de</code></li>
+<li>Optional filters: <strong>Search text</strong> (<code>data engineer</code>), <strong>Location filter</strong> (<code>Remote</code>, <code>Germany</code>), <strong>Department filter</strong>, <strong>Remote only</strong>, <strong>Posted within days</strong>.</li>
+<li>Click <strong>Start</strong>, then <strong>Export</strong> → CSV or Excel.</li>
+</ol>
+<h2>Step 3: Only get new jobs every day</h2>
+<p>Turn on <strong>Only new jobs</strong> and add a daily <strong>Schedule</strong> in Apify. Each run then returns only postings that weren't delivered before, which is ideal for job alerts, a Slack feed, or a job board import.</p>
+<h2>From code</h2>
+<pre><code class="language-bash">curl -X POST &quot;https://api.apify.com/v2/acts/viable_crewel~career-site-jobs-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN&amp;format=csv&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;startUrls&quot;: [{&quot;url&quot;: &quot;https://jobs.lever.co/palantir&quot;}], &quot;searchText&quot;: &quot;engineer&quot;, &quot;maxJobsPerCompany&quot;: 100}' \
+  -o jobs.csv
+</code></pre>
+<pre><code class="language-python">from apify_client import ApifyClient
+
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/career-site-jobs-scraper&quot;).call(run_input={
+    &quot;startUrls&quot;: [{&quot;url&quot;: &quot;https://jobs.ashbyhq.com/openai&quot;}, {&quot;url&quot;: &quot;https://bunq.recruitee.com&quot;}],
+    &quot;remoteOnly&quot;: True,
+})
+for job in client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items():
+    print(job[&quot;company&quot;], job[&quot;title&quot;], job[&quot;salaryText&quot;])
+</code></pre>
+<h2>Good to know</h2>
+<ul>
+<li>Salary fields are filled only when the company publishes a range (common on Ashby, Greenhouse, Lever, Recruitee, Rippling and Breezy HR). Nothing is guessed from the text.</li>
+<li>A wrong or unsupported URL is skipped and listed in the run's <code>OUTPUT</code> summary; the rest of the run continues.</li>
+<li>It reads the same public job APIs the careers pages use, so no login is needed.</li>
+</ul>
+<h2>Cost</h2>
+<p>$2.00 per 1,000 jobs saved, plus a tiny start fee. Jobs removed by your filters cost nothing.</p>
+<p>👉 Try it: <strong><a href="https://apify.com/viable_crewel/career-site-jobs-scraper">Career Site Jobs Scraper</a></strong></p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/greenhouse-jobs-to-google-sheets/">Greenhouse Jobs to Google Sheets - Export Any Company&#x27;s Job Board Daily</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/lever-postings-api/">Lever Postings API - Get Jobs from jobs.lever.co as JSON or CSV</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/build-a-job-board-from-career-pages/">How to Build a Job Board from Company Career Pages (Greenhouse, Lever, Ashby, Workday)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

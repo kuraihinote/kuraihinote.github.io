@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enrich a CSV of Company Domains with Emails, Phones and LinkedIn Pages (Python)</title>
+<meta name="description" content="Take a spreadsheet of company domains, add each company&#x27;s contact email, phone and social profiles, and merge it back - in about 20 lines of Python.">
+<link rel="canonical" href="https://kuraihinote.github.io/website-contact-scraper/enrich-company-domains-csv/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Enrich a CSV of Company Domains with Emails, Phones and LinkedIn Pages (Python)">
+<meta property="og:description" content="Take a spreadsheet of company domains, add each company&#x27;s contact email, phone and social profiles, and merge it back - in about 20 lines of Python.">
+<meta property="og:url" content="https://kuraihinote.github.io/website-contact-scraper/enrich-company-domains-csv/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Enrich a CSV of Company Domains with Emails, Phones and LinkedIn Pages (Python)</h1>
+<p class="lede">Take a spreadsheet of company domains, add each company&#x27;s contact email, phone and social profiles, and merge it back - in about 20 lines of Python.</p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<p>A common data chore: you have <code>companies.csv</code> with a <code>domain</code> column, and sales wants an email, a phone number and a LinkedIn page next to each row. Paid enrichment tools charge per credit and often miss small companies. Most of that information is published on the companies' own websites.</p>
+<h2>The script</h2>
+<pre><code class="language-python">import pandas as pd
+from apify_client import ApifyClient
+
+companies = pd.read_csv(&quot;companies.csv&quot;)           # needs a &quot;domain&quot; column
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+
+run = client.actor(&quot;viable_crewel/website-contact-scraper&quot;).call(run_input={
+    &quot;startUrls&quot;: companies[&quot;domain&quot;].dropna().unique().tolist(),
+    &quot;saveWebsitesWithoutContacts&quot;: True,          # one row per input, even if nothing found
+})
+found = pd.DataFrame(client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items())
+
+found[&quot;email&quot;] = found[&quot;emails&quot;].apply(lambda xs: xs[0] if isinstance(xs, list) and xs else None)
+found[&quot;phone&quot;] = found[&quot;phones&quot;].apply(lambda xs: xs[0] if isinstance(xs, list) and xs else None)
+
+enriched = companies.merge(found[[&quot;domain&quot;, &quot;email&quot;, &quot;phone&quot;, &quot;linkedin&quot;, &quot;contactPageUrl&quot;]], on=&quot;domain&quot;, how=&quot;left&quot;)
+enriched.to_csv(&quot;companies_enriched.csv&quot;, index=False)
+print(enriched[&quot;email&quot;].notna().mean(), &quot;of companies now have an email&quot;)
+</code></pre>
+<p>The <strong><a href="https://apify.com/viable_crewel/website-contact-scraper">Website Contact Scraper</a></strong> visits each site's home page and its contact/about/impressum pages and returns:</p>
+<ul>
+<li><code>emails</code>, <code>phones</code>;</li>
+<li><code>linkedin</code>, <code>facebook</code>, <code>instagram</code>, <code>twitter</code>, <code>youtube</code>, <code>tiktok</code>, <code>github</code>;</li>
+<li><code>address</code>, <code>companyName</code> and <code>contactPageUrl</code>.</li>
+</ul>
+<h2>Tips</h2>
+<ul>
+<li>Normalise domains first (<code>example.com</code>, without <code>https://</code> or <code>www.</code>) so the merge key matches. The Actor's <code>domain</code> field is normalised the same way.</li>
+<li>Keep the whole <code>emails</code> list if you want to pick a role address (sales@, partnerships@) instead of the first one.</li>
+<li>Re-run quarterly: contact pages change.</li>
+<li>Sites that block automated visitors are skipped, not worked around.</li>
+</ul>
+<h2>Cost</h2>
+<p>$2.00 per 1,000 websites with contacts found. With <strong>Also save websites without contacts</strong> on, empty rows are saved too.</p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/website-contact-scraper/">How to Extract Emails and Phone Numbers from a List of Websites</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/find-emails-from-list-of-websites/">How to Find Contact Emails from a List of Websites (Bulk, No Code)</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/get-social-media-links-from-websites/">Get the Social Media Links (LinkedIn, Instagram, X, TikTok) of Any List of Websites</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

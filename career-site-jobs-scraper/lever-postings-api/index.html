@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lever Postings API - Get Jobs from jobs.lever.co as JSON or CSV</title>
+<meta name="description" content="How Lever&#x27;s public postings API works, its quirks, and how to export Lever jobs from many companies in one run.">
+<link rel="canonical" href="https://kuraihinote.github.io/career-site-jobs-scraper/lever-postings-api/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lever Postings API - Get Jobs from jobs.lever.co as JSON or CSV">
+<meta property="og:description" content="How Lever&#x27;s public postings API works, its quirks, and how to export Lever jobs from many companies in one run.">
+<meta property="og:url" content="https://kuraihinote.github.io/career-site-jobs-scraper/lever-postings-api/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Lever Postings API - Get Jobs from jobs.lever.co as JSON or CSV</h1>
+<p class="lede">How Lever&#x27;s public postings API works, its quirks, and how to export Lever jobs from many companies in one run.</p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<p>Companies on Lever host their job boards at <code>https://jobs.lever.co/&lt;company&gt;</code>. Lever exposes the same data through a public, unauthenticated API, so you don't need to scrape HTML.</p>
+<h2>The endpoint</h2>
+<pre><code>GET https://api.lever.co/v0/postings/&lt;company&gt;?mode=json
+</code></pre>
+<pre><code class="language-python">import requests
+jobs = requests.get(&quot;https://api.lever.co/v0/postings/palantir&quot;, params={&quot;mode&quot;: &quot;json&quot;}, timeout=30).json()
+for j in jobs[:5]:
+    print(j[&quot;text&quot;], &quot;|&quot;, j[&quot;categories&quot;].get(&quot;location&quot;), &quot;|&quot;, j[&quot;hostedUrl&quot;])
+</code></pre>
+<p>Things to know:</p>
+<ul>
+<li><code>createdAt</code> is in <strong>epoch milliseconds</strong>.</li>
+<li>Location, team, department and commitment are under <code>categories</code>.</li>
+<li>Very large boards support <code>skip</code> and <code>limit</code>.</li>
+<li>A 404 usually means the company moved to another ATS.</li>
+<li>The EU instance uses <code>api.eu.lever.co</code>.</li>
+</ul>
+<h2>Many companies, many ATSs</h2>
+<p>Real lists of target companies are never all on Lever. The <strong><a href="https://apify.com/viable_crewel/career-site-jobs-scraper">Career Site Jobs Scraper</a></strong> detects the platform from the careers URL and reads Lever, Greenhouse, Ashby, Workday, SmartRecruiters, Workable and 8 more into one format. It returns <code>company</code>, <code>platform</code>, <code>title</code>, <code>location</code>, <code>remote</code>, <code>department</code>, <code>team</code>, <code>employmentType</code>, <code>postedDate</code>, salary fields where published, <code>url</code>, <code>applyUrl</code> and <code>description</code>.</p>
+<pre><code class="language-bash">curl -X POST &quot;https://api.apify.com/v2/acts/viable_crewel~career-site-jobs-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN&amp;format=csv&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;startUrls&quot;:[{&quot;url&quot;:&quot;https://jobs.lever.co/palantir&quot;},{&quot;url&quot;:&quot;https://job-boards.greenhouse.io/airbnb&quot;}],&quot;searchText&quot;:&quot;engineer&quot;,&quot;maxJobsPerCompany&quot;:200}' \
+  -o jobs.csv
+</code></pre>
+<p>Useful inputs:</p>
+<ul>
+<li><strong>Remote jobs only</strong> (<code>remoteOnly</code>).</li>
+<li><strong>Posted within (days)</strong> (<code>postedWithinDays</code>).</li>
+<li><strong>Department or team contains</strong> (<code>departmentFilter</code>).</li>
+<li><strong>Only new jobs</strong> (<code>onlyNewJobs</code>) for daily monitoring.</li>
+</ul>
+<p>Cost: $2.00 per 1,000 jobs. Please cache results and run on a schedule rather than hammering the API.</p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/">How to Scrape Jobs from Greenhouse, Lever, Workday and 11 Other Careers Sites to CSV</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/greenhouse-jobs-to-google-sheets/">Greenhouse Jobs to Google Sheets - Export Any Company&#x27;s Job Board Daily</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/build-a-job-board-from-career-pages/">How to Build a Job Board from Company Career Pages (Greenhouse, Lever, Ashby, Workday)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

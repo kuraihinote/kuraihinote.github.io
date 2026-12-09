@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Build a Job Board from Company Career Pages (Greenhouse, Lever, Ashby, Workday)</title>
+<meta name="description" content="The data side of a niche job board - collecting fresh jobs straight from employers&#x27; applicant tracking systems, deduplicating them and keeping them current.">
+<link rel="canonical" href="https://kuraihinote.github.io/career-site-jobs-scraper/build-a-job-board-from-career-pages/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Build a Job Board from Company Career Pages (Greenhouse, Lever, Ashby, Workday)">
+<meta property="og:description" content="The data side of a niche job board - collecting fresh jobs straight from employers&#x27; applicant tracking systems, deduplicating them and keeping them current.">
+<meta property="og:url" content="https://kuraihinote.github.io/career-site-jobs-scraper/build-a-job-board-from-career-pages/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>How to Build a Job Board from Company Career Pages (Greenhouse, Lever, Ashby, Workday)</h1>
+<p class="lede">The data side of a niche job board - collecting fresh jobs straight from employers&#x27; applicant tracking systems, deduplicating them and keeping them current.</p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<p>Niche job boards (remote-only, climate, Rust, new-grad...) live or die by fresh, accurate listings. The best source is the employer's own applicant tracking system (ATS), not other job boards: it's first, complete and has the real apply link.</p>
+<h2>1. Build the company list</h2>
+<p>Start with 50-500 companies in your niche and find each one's careers URL. Most will be on one of these:</p>
+<table>
+<thead>
+<tr>
+<th>ATS</th>
+<th>URL looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Greenhouse</td>
+<td><code>job-boards.greenhouse.io/&lt;company&gt;</code></td>
+</tr>
+<tr>
+<td>Lever</td>
+<td><code>jobs.lever.co/&lt;company&gt;</code></td>
+</tr>
+<tr>
+<td>Ashby</td>
+<td><code>jobs.ashbyhq.com/&lt;company&gt;</code></td>
+</tr>
+<tr>
+<td>Workday</td>
+<td><code>&lt;tenant&gt;.wd5.myworkdayjobs.com/&lt;site&gt;</code></td>
+</tr>
+<tr>
+<td>SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, BambooHR, Breezy, Rippling, Oracle, Taleo</td>
+<td>various</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Collect the jobs in one format</h2>
+<p>Writing 14 adapters is a project of its own. The <strong><a href="https://apify.com/viable_crewel/career-site-jobs-scraper">Career Site Jobs Scraper</a></strong> takes the whole list in <strong>Careers site URLs</strong> and returns one schema for every platform:</p>
+<ul>
+<li><code>company</code>, <code>platform</code>, <code>title</code>, <code>jobId</code>;</li>
+<li><code>url</code> and <code>applyUrl</code>;</li>
+<li><code>location</code>, <code>country</code>, <code>remote</code>, <code>workplaceType</code>;</li>
+<li><code>department</code>, <code>team</code>, <code>employmentType</code>;</li>
+<li><code>postedDate</code>, <code>salaryMin</code>/<code>salaryMax</code>/<code>salaryCurrency</code> and <code>description</code>.</li>
+</ul>
+<h2>3. Keep it fresh</h2>
+<ul>
+<li>Schedule it daily with <strong>Only new jobs (monitoring mode)</strong> on. Each run delivers only postings you haven't imported yet.</li>
+<li>Run a weekly full run (monitoring off) to find jobs that disappeared, so you can close them on your board.</li>
+<li>Key each job on <code>platform + company + jobId</code> so reposts don't create duplicates.</li>
+</ul>
+<h2>4. Filter for your niche</h2>
+<p>Use <strong>Search keywords</strong>, <strong>Remote jobs only</strong>, <strong>Location contains</strong> and <strong>Department or team contains</strong> at the source. Then apply your own rules, e.g. title keywords and the salary range.</p>
+<h2>5. Import</h2>
+<p>Pull each run's dataset through the API (JSON or CSV) into your database, or use a webhook to trigger your import as soon as a run finishes:</p>
+<pre><code class="language-python">from apify_client import ApifyClient
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/career-site-jobs-scraper&quot;).call(run_input={
+    &quot;startUrls&quot;: [{&quot;url&quot;: u} for u in open(&quot;companies.txt&quot;).read().split()],
+    &quot;onlyNewJobs&quot;: True,
+})
+new_jobs = list(client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items())
+</code></pre>
+<p>Cost: $2.00 per 1,000 jobs. A 300-company board with monitoring on typically costs well under a dollar a day.</p>
+<div class="cta"><strong>Career Site Jobs Scraper: Greenhouse, Lever, Workday &amp; 11 ATS</strong><br>Scrape jobs from careers sites on Workday, Oracle, Taleo, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Personio, Teamtailor, Rippling, BambooHR and Breezy HR in <br><a class="btn" href="https://apify.com/viable_crewel/career-site-jobs-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/">How to Scrape Jobs from Greenhouse, Lever, Workday and 11 Other Careers Sites to CSV</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/greenhouse-jobs-to-google-sheets/">Greenhouse Jobs to Google Sheets - Export Any Company&#x27;s Job Board Daily</a></li><li><a href="https://kuraihinote.github.io/career-site-jobs-scraper/lever-postings-api/">Lever Postings API - Get Jobs from jobs.lever.co as JSON or CSV</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Extract Emails and Phone Numbers from a List of Websites</title>
+<meta name="description" content="Turn a list of company domains into a lead list with emails, phone numbers and LinkedIn, Instagram and Facebook links - one row per website.">
+<link rel="canonical" href="https://kuraihinote.github.io/website-contact-scraper/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Extract Emails and Phone Numbers from a List of Websites">
+<meta property="og:description" content="Turn a list of company domains into a lead list with emails, phone numbers and LinkedIn, Instagram and Facebook links - one row per website.">
+<meta property="og:url" content="https://kuraihinote.github.io/website-contact-scraper/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>How to Extract Emails and Phone Numbers from a List of Websites</h1>
+<p class="lede">Turn a list of company domains into a lead list with emails, phone numbers and LinkedIn, Instagram and Facebook links - one row per website.</p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<p>You have a list of company websites (from a trade-show list, a directory, a CRM export) and you need a contact email, a phone number and the company's LinkedIn page for each one. Clicking through every Contact page by hand takes hours.</p>
+<p>This tutorial shows how to do it for hundreds of websites at once and get <strong>one clean row per website</strong>.</p>
+<h2>What you get</h2>
+<ul>
+<li><code>domain</code>, <code>companyName</code></li>
+<li><code>emails</code>, <code>phones</code></li>
+<li><code>linkedin</code>, <code>facebook</code>, <code>instagram</code>, <code>twitter</code>, plus YouTube, TikTok, Pinterest, GitHub, Telegram and WhatsApp in the full view</li>
+<li><code>contactPageUrl</code> (where the details were found)</li>
+<li>address and description when the site publishes them</li>
+</ul>
+<h2>How it finds contacts</h2>
+<p>For each website it reads the home page, then the pages most likely to hold contact details: <em>Contact</em>, <em>Impressum / Imprint</em>, <em>About</em> and <em>Team</em>, in English, German, French, Spanish, Italian, Portuguese and Dutch. It merges everything it finds into one row.</p>
+<h2>Step by step</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/website-contact-scraper">Website Contact &amp; Email Scraper</a></strong> and click <strong>Try for free</strong>.</li>
+<li>Paste your websites into <strong>Websites</strong>, one per line. Plain domains (<code>acme.com</code>) or full URLs both work.</li>
+<li>Leave <strong>Max pages per website</strong> at <code>5</code> (raise it for big sites).</li>
+<li>Click <strong>Start</strong>. When it finishes, use the <em>Overview</em> view and <strong>Export</strong> → CSV or Excel.</li>
+</ol>
+<p>Websites with no contact details aren't saved (and aren't charged) unless you turn on <strong>Also save websites without contacts</strong>.</p>
+<h2>Enrich a lead list from Google Sheets</h2>
+<p>Paste a column of domains from your sheet, run, then use the Google Sheets integration in Apify (or a CSV import) to bring the emails and phone numbers back next to each company.</p>
+<h2>From code</h2>
+<pre><code class="language-bash">curl -X POST &quot;https://api.apify.com/v2/acts/viable_crewel~website-contact-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN&amp;format=csv&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;startUrls&quot;: [&quot;apify.com&quot;, &quot;basecamp.com&quot;], &quot;maxPagesPerWebsite&quot;: 5}' \
+  -o contacts.csv
+</code></pre>
+<pre><code class="language-python">from apify_client import ApifyClient
+
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/website-contact-scraper&quot;).call(run_input={
+    &quot;startUrls&quot;: [&quot;apify.com&quot;, &quot;basecamp.com&quot;],
+})
+for row in client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items():
+    print(row[&quot;domain&quot;], row[&quot;emails&quot;], row[&quot;phones&quot;])
+</code></pre>
+<h2>Good to know</h2>
+<ul>
+<li>It reads public pages with plain HTTP and respects robots.txt. Details that a site only shows with JavaScript may be missed.</li>
+<li>These are business contacts that companies publish on their own sites. Follow GDPR and anti-spam rules when you contact people.</li>
+</ul>
+<h2>Cost</h2>
+<p>$2.00 per 1,000 websites <strong>with contacts found</strong>, plus a tiny start fee. Websites without contacts, failed or blocked sites cost nothing.</p>
+<p>👉 Try it: <strong><a href="https://apify.com/viable_crewel/website-contact-scraper">Website Contact &amp; Email Scraper</a></strong></p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/website-contact-scraper/find-emails-from-list-of-websites/">How to Find Contact Emails from a List of Websites (Bulk, No Code)</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/enrich-company-domains-csv/">Enrich a CSV of Company Domains with Emails, Phones and LinkedIn Pages (Python)</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/get-social-media-links-from-websites/">Get the Social Media Links (LinkedIn, Instagram, X, TikTok) of Any List of Websites</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

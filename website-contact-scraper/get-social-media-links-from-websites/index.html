@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get the Social Media Links (LinkedIn, Instagram, X, TikTok) of Any List of Websites</title>
+<meta name="description" content="Find each company&#x27;s official LinkedIn, Instagram, Facebook, X, YouTube and TikTok profiles from its own website, in bulk.">
+<link rel="canonical" href="https://kuraihinote.github.io/website-contact-scraper/get-social-media-links-from-websites/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Get the Social Media Links (LinkedIn, Instagram, X, TikTok) of Any List of Websites">
+<meta property="og:description" content="Find each company&#x27;s official LinkedIn, Instagram, Facebook, X, YouTube and TikTok profiles from its own website, in bulk.">
+<meta property="og:url" content="https://kuraihinote.github.io/website-contact-scraper/get-social-media-links-from-websites/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Get the Social Media Links (LinkedIn, Instagram, X, TikTok) of Any List of Websites</h1>
+<p class="lede">Find each company&#x27;s official LinkedIn, Instagram, Facebook, X, YouTube and TikTok profiles from its own website, in bulk.</p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<p>Searching for "Company X LinkedIn" returns look-alikes, old pages and employees. The reliable source is the company's own website: the icons in the header or footer link to its official profiles. Collecting them by hand for 500 companies is a day's work. Here's how to do it in minutes.</p>
+<h2>How</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/website-contact-scraper">Website Contact Scraper</a></strong>.</li>
+<li>Paste your websites into <strong>Websites</strong> (domains or URLs, one per line).</li>
+<li>Click <strong>Start</strong>. It reads each home page and the likely contact/about pages and collects every profile link it finds.</li>
+<li>Export to CSV or Excel.</li>
+</ol>
+<h2>Columns</h2>
+<ul>
+<li><code>linkedin</code>, <code>facebook</code>, <code>instagram</code>, <code>twitter</code> (X), <code>youtube</code>, <code>tiktok</code>, <code>pinterest</code>, <code>github</code>, <code>telegram</code>, <code>whatsapp</code>;</li>
+<li><code>emails</code>, <code>phones</code> and <code>address</code> as a bonus;</li>
+<li><code>domain</code>, <code>companyName</code> and <code>contactPageUrl</code>.</li>
+</ul>
+<p>Links are cleaned up: share buttons, tracking parameters and the platforms' own pages are filtered out, so you get the company's profile rather than a "share this page" link.</p>
+<h2>Use cases</h2>
+<ul>
+<li><strong>Influencer and partner research</strong>: find every brand's Instagram and TikTok from a list of shops.</li>
+<li><strong>Sales prospecting</strong>: link accounts to their LinkedIn company pages before importing into a CRM.</li>
+<li><strong>Brand audits</strong>: check which competitors are active on which platforms.</li>
+</ul>
+<h2>From the API</h2>
+<pre><code class="language-python">from apify_client import ApifyClient
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/website-contact-scraper&quot;).call(run_input={&quot;startUrls&quot;: [&quot;notion.so&quot;, &quot;figma.com&quot;, &quot;canva.com&quot;]})
+for row in client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items():
+    print(row[&quot;domain&quot;], row.get(&quot;linkedin&quot;), row.get(&quot;instagram&quot;), row.get(&quot;tiktok&quot;))
+</code></pre>
+<p>Price: $2.00 per 1,000 websites with contacts or profiles found. Websites that block automated visitors are skipped and not charged.</p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/website-contact-scraper/">How to Extract Emails and Phone Numbers from a List of Websites</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/find-emails-from-list-of-websites/">How to Find Contact Emails from a List of Websites (Bulk, No Code)</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/enrich-company-domains-csv/">Enrich a CSV of Company Domains with Emails, Phones and LinkedIn Pages (Python)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Find Contact Emails from a List of Websites (Bulk, No Code)</title>
+<meta name="description" content="Paste a list of company websites and get each one&#x27;s published contact email, phone and social profiles in one spreadsheet.">
+<link rel="canonical" href="https://kuraihinote.github.io/website-contact-scraper/find-emails-from-list-of-websites/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Find Contact Emails from a List of Websites (Bulk, No Code)">
+<meta property="og:description" content="Paste a list of company websites and get each one&#x27;s published contact email, phone and social profiles in one spreadsheet.">
+<meta property="og:url" content="https://kuraihinote.github.io/website-contact-scraper/find-emails-from-list-of-websites/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>How to Find Contact Emails from a List of Websites (Bulk, No Code)</h1>
+<p class="lede">Paste a list of company websites and get each one&#x27;s published contact email, phone and social profiles in one spreadsheet.</p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<p>You have a list of company websites (from a directory, a conference, a CRM export) and need a way to contact each one. Opening every site, looking for a contact page and copying the email takes minutes per company. Here's how to do hundreds at once.</p>
+<h2>Steps</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/website-contact-scraper">Website Contact Scraper</a></strong> and click <strong>Try for free</strong>.</li>
+<li>Paste your list into <strong>Websites</strong>, one per line. Bare domains like <code>stripe.com</code> work, and so do full URLs.</li>
+<li>Leave <strong>Max pages per website</strong> at the default. It reads the home page, then the pages most likely to list contacts: contact, about, impressum, team.</li>
+<li>Click <strong>Start</strong>, then <strong>Export</strong> → CSV or Excel.</li>
+</ol>
+<h2>What you get per website</h2>
+<p>One row per website:</p>
+<ul>
+<li><code>domain</code>, <code>companyName</code>;</li>
+<li><code>emails</code>, <code>phones</code>;</li>
+<li>social links: <code>linkedin</code>, <code>facebook</code>, <code>instagram</code>, <code>twitter</code>, <code>youtube</code>, <code>tiktok</code>, <code>github</code>, and more;</li>
+<li><code>address</code>, <code>contactPageUrl</code> and <code>pagesCrawled</code>.</li>
+</ul>
+<h2>Good to know</h2>
+<ul>
+<li>It reads only what the site publishes, over plain HTTP, and respects <code>robots.txt</code>.</li>
+<li>Sites that block automated visitors are skipped and cost nothing.</li>
+<li>By default only websites where contacts were found are saved (and charged). Turn on <strong>Also save websites without contacts</strong> to get a row for every input.</li>
+<li>It finds published, generic business addresses (info@, sales@, press@) far more often than personal ones. That's the right thing to use for B2B outreach anyway.</li>
+</ul>
+<h2>From code</h2>
+<pre><code class="language-bash">curl -X POST &quot;https://api.apify.com/v2/acts/viable_crewel~website-contact-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN&amp;format=csv&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;startUrls&quot;:[&quot;stripe.com&quot;,&quot;atlassian.com&quot;,&quot;mozilla.org&quot;]}' -o contacts.csv
+</code></pre>
+<p>Price: $2.00 per 1,000 websites with contacts found.</p>
+<div class="cta"><strong>Website Contact Scraper: Emails, Phones &amp; Social Links</strong><br>Get emails, phone numbers and social profiles (LinkedIn, Facebook, Instagram, X, YouTube, TikTok and more) from any list of company websites. Checks the home, contact, about and im<br><a class="btn" href="https://apify.com/viable_crewel/website-contact-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/website-contact-scraper/">How to Extract Emails and Phone Numbers from a List of Websites</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/enrich-company-domains-csv/">Enrich a CSV of Company Domains with Emails, Phones and LinkedIn Pages (Python)</a></li><li><a href="https://kuraihinote.github.io/website-contact-scraper/get-social-media-links-from-websites/">Get the Social Media Links (LinkedIn, Instagram, X, TikTok) of Any List of Websites</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>
