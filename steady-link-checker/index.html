@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steady Link Checker - WordPress Broken Link Checker Without False Alarms</title>
+<meta name="description" content="A free WordPress plugin that finds broken links and images without false alarms. No account, no cloud service, no credit card, no link limits. Optional Pro add-on for email reports, menus, custom fields and one-click redirect fixes.">
+<link rel="canonical" href="https://kuraihinote.github.io/steady-link-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Steady Link Checker - WordPress Broken Link Checker Without False Alarms">
+<meta property="og:description" content="A free WordPress plugin that finds broken links and images without false alarms. No account, no cloud service, no credit card, no link limits. Optional Pro add-on for email reports, menus, custom fields and one-click redirect fixes.">
+<meta property="og:url" content="https://kuraihinote.github.io/steady-link-checker/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Steady Link Checker - WordPress Broken Link Checker Without False Alarms</h1>
+<p class="lede">A free WordPress plugin that finds broken links and images without false alarms. No account, no cloud service, no credit card, no link limits. Optional Pro add-on for email reports, menus, custom fields and one-click redirect fixes.</p>
+<p><img alt="Steady Link Checker: every link with its status and the reason in plain words" src="https://raw.githubusercontent.com/kuraihinote/steady-link-checker/main/wporg-assets/screenshot-1.png" /></p>
+<div class="cta"><a class="btn" href="https://github.com/kuraihinote/steady-link-checker/releases/latest">Download the free plugin (zip)</a><br><small>The WordPress.org listing is under review.</small></div>
+
+<h2>Why another link checker?</h2>
+<p>Most link checkers report links as "broken" that open fine in a browser. Sites like LinkedIn, Amazon or anything behind Cloudflare refuse automated requests with codes such as 403, 429 or 999, and many servers reject the quick <code>HEAD</code> request checkers use. Other checkers moved to the cloud and now need an account, a credit card and a monthly link quota.</p>
+<p>Steady Link Checker only calls a link <strong>broken</strong> when the answer is clear:</p>
+<table>
+<thead>
+<tr>
+<th>What the site answered</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>404 or 410 (page gone)</td>
+<td><strong>Broken</strong></td>
+</tr>
+<tr>
+<td>Domain does not exist, on two separate checks</td>
+<td><strong>Broken</strong></td>
+</tr>
+<tr>
+<td>Server error three checks in a row</td>
+<td><strong>Broken</strong></td>
+</tr>
+<tr>
+<td>401, 403, 429, 999 (blocks robots), timeouts, certificate problems</td>
+<td>Needs review, with the reason in plain words</td>
+</tr>
+<tr>
+<td>Redirect</td>
+<td>Redirect, with the final address</td>
+</tr>
+</tbody>
+</table>
+<h2>Free plugin</h2>
+<ul>
+<li>Unlimited links and images in posts, pages and custom post types</li>
+<li>Edit a URL once and it changes everywhere, or unlink it and keep the text. Every change is a normal post revision</li>
+<li>Dismiss links you know are fine, check again on demand, skip URL patterns</li>
+<li>Runs in the background every 15 minutes, in batches that stop after 25 seconds; at most 3 requests per outside site per run</li>
+<li>No account, no cloud, no tracking. Editors can use it too</li>
+</ul>
+<h2>Pro add-on</h2>
+<p>Pro is a separate plugin that adds:</p>
+<ul>
+<li><strong>Email reports</strong>: weekly or daily, only when problems go up</li>
+<li><strong>Menus and custom fields</strong>: checks custom menu links and the fields you choose (plain URLs or HTML)</li>
+<li><strong>Use final address</strong>: replace redirecting links with where they end up, one link or all at once</li>
+<li><strong>Find archived copy</strong>: suggests the Internet Archive's Wayback Machine copy of a dead page</li>
+<li><strong>CSV export</strong> of every link with its status and where it appears</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Sites</th>
+<th>Price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single site</td>
+<td>1</td>
+<td>$49 / year</td>
+</tr>
+<tr>
+<td>Small business</td>
+<td>5</td>
+<td>$99 / year</td>
+</tr>
+<tr>
+<td>Agency</td>
+<td>25</td>
+<td>$199 / year</td>
+</tr>
+</tbody>
+</table>
+<div class="cta"><small>Pro goes on sale soon.</small></div>
+
+<p>Payments, invoices, taxes and licenses are handled by Freemius, the merchant of record. Nothing in the free plugin is locked or time-limited.</p>
+<h2>FAQ</h2>
+<p><strong>Will it slow my site down?</strong> No. Checks run in the background through WP-Cron, never while visitors load pages.</p>
+<p><strong>Does it send my data anywhere?</strong> No. It only visits the addresses in your own content, and identifies itself honestly as <code>SteadyLinkChecker/1.0</code>.</p>
+<p><strong>Can I undo a fix?</strong> Yes. Every change is saved as a normal post revision.</p>
+<p>The source code is on <a href="https://github.com/kuraihinote/steady-link-checker">GitHub</a> under the GPL.</p>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>
