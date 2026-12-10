@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Scrape Google News to CSV (More Than 100 Results, No API Key)</title>
+<meta name="description" content="Export Google News search results, topic sections and any RSS feed to CSV, Excel or JSON - with real publisher URLs and date ranges beyond Google&#x27;s 100-article limit.">
+<link rel="canonical" href="https://kuraihinote.github.io/google-news-rss-scraper/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Scrape Google News to CSV (More Than 100 Results, No API Key)">
+<meta property="og:description" content="Export Google News search results, topic sections and any RSS feed to CSV, Excel or JSON - with real publisher URLs and date ranges beyond Google&#x27;s 100-article limit.">
+<meta property="og:url" content="https://kuraihinote.github.io/google-news-rss-scraper/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>How to Scrape Google News to CSV (More Than 100 Results, No API Key)</h1>
+<p class="lede">Export Google News search results, topic sections and any RSS feed to CSV, Excel or JSON - with real publisher URLs and date ranges beyond Google&#x27;s 100-article limit.</p>
+<div class="cta"><strong>Google News Scraper: Search, Topics &amp; Any RSS Feed</strong><br>Scrape Google News by keyword, topic or top headlines in any country and language, plus any RSS, Atom or JSON feed. Past the 100-result limit, real publisher URLs, new-articles-only monitoring....<br><a class="btn" href="https://apify.com/viable_crewel/google-news-rss-scraper">Open the tool on Apify</a></div>
+<p>Google News has no official API anymore. The usual workaround is its RSS feed (<code>news.google.com/rss/search?q=...</code>), but it comes with three catches:</p>
+<ol>
+<li>It returns <strong>at most 100 articles</strong> per search.</li>
+<li>Every link points to <code>news.google.com</code>, not to the real article.</li>
+<li>You still have to parse XML and merge it with your other sources.</li>
+</ol>
+<p>This walkthrough shows how to get around all three without writing code: export Google News searches, topic sections and any website's RSS feed into <strong>one CSV</strong>, for any date range, with the publishers' own URLs.</p>
+<h2>What you get</h2>
+<p>One row per article, in the same format whether it came from Google News or an RSS feed:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>Why China's Electric Cars Are So Popular in Europe</td>
+</tr>
+<tr>
+<td><code>publisher</code></td>
+<td>The New York Times</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>the article's own URL (with <em>Resolve real publisher URLs</em> on)</td>
+</tr>
+<tr>
+<td><code>publishedAt</code></td>
+<td><code>2026-12-08T10:01:46Z</code> (always UTC)</td>
+</tr>
+<tr>
+<td><code>description</code>, <code>content</code>, <code>author</code>, <code>categories</code>, <code>imageUrl</code></td>
+<td>from RSS feeds that publish them</td>
+</tr>
+<tr>
+<td><code>relatedArticles</code></td>
+<td>other coverage of the same story (Google News topics)</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>the search, topic or feed that found the article</td>
+</tr>
+</tbody>
+</table>
+<h2>Step by step</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/google-news-rss-scraper">Google News &amp; RSS Feed Scraper</a></strong> on Apify and click <strong>Try for free</strong>. A free Apify account is enough to start.</li>
+<li>In <strong>Google News search queries</strong>, add one search per line. All Google operators work:
+   <code>"electric vehicles" Europe
+   semiconductors site:reuters.com
+   "OpenAI" -ChatGPT</code></li>
+<li>Optional: pick <strong>Google News topics</strong> (Top stories, Business, Technology ...) and paste <strong>RSS feed URLs</strong>, or just a blog's address; the Actor finds its feed for you.</li>
+<li>Set <strong>Language</strong> and <strong>Country</strong> (for example <code>de</code> / <code>DE</code> for German news).</li>
+<li>For a date range, set <strong>Published after</strong> and <strong>Published before</strong> (<code>2026-11-01</code>, or <code>7 days</code>).</li>
+<li>Turn on <strong>Resolve real publisher URLs</strong> if you need the articles' own links.</li>
+<li>Click <strong>Start</strong>, then open the <strong>Output</strong> tab and click <strong>Export</strong> → <strong>CSV</strong> (or Excel, JSON).</li>
+</ol>
+<h2>Getting more than 100 articles per search</h2>
+<p>Set <strong>Max articles per source</strong> above 100, or to <code>0</code> for everything. The Actor then splits each search into <strong>one search per day</strong> across your date range and removes duplicates. A month of coverage for a busy topic can easily give a few thousand articles instead of 100.</p>
+<h2>Ideas for what to do with it</h2>
+<ul>
+<li><strong>Brand and competitor monitoring</strong>: search your company name in quotes, turn on <strong>Only new articles</strong>, and schedule the Actor every hour. Each run returns only articles you haven't seen yet; connect the dataset to Slack, email or Google Sheets.</li>
+<li><strong>Investment research</strong>: collect every headline about a ticker or sector for a quarter and chart the volume per day.</li>
+<li><strong>Newsletters</strong>: merge a few Google News searches with your favourite blogs' RSS feeds into one sorted list.</li>
+<li><strong>AI pipelines</strong>: feed fresh, structured articles into summaries, sentiment analysis or a RAG index.</li>
+</ul>
+<h2>Calling it from code</h2>
+<p>Every Apify Actor is also an API. This returns the articles directly as CSV:</p>
+<pre><code class="language-bash">curl -X POST &quot;https://api.apify.com/v2/acts/viable_crewel~google-news-rss-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN&amp;format=csv&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;queries&quot;: [&quot;\&quot;Nvidia\&quot; earnings&quot;], &quot;dateFrom&quot;: &quot;7 days&quot;, &quot;maxArticlesPerSource&quot;: 300}' \
+  -o news.csv
+</code></pre>
+<p>Or with Python (<code>pip install apify-client</code>):</p>
+<pre><code class="language-python">from apify_client import ApifyClient
+
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+run = client.actor(&quot;viable_crewel/google-news-rss-scraper&quot;).call(run_input={
+    &quot;queries&quot;: [&quot;artificial intelligence regulation&quot;],
+    &quot;topics&quot;: [&quot;TECHNOLOGY&quot;],
+    &quot;feedUrls&quot;: [&quot;https://hnrss.org/frontpage&quot;],
+    &quot;language&quot;: &quot;en&quot;,
+    &quot;country&quot;: &quot;US&quot;,
+    &quot;dateFrom&quot;: &quot;3 days&quot;,
+    &quot;resolvePublisherUrls&quot;: True,
+})
+for article in client.dataset(run[&quot;defaultDatasetId&quot;]).iterate_items():
+    print(article[&quot;publishedAt&quot;], article[&quot;publisher&quot;], article[&quot;title&quot;])
+</code></pre>
+<h2>Limits worth knowing</h2>
+<ul>
+<li>Google News gives the headline, publisher, date and link. The article text lives on the publisher's site; RSS feeds that publish full content (many blogs do) give it in <code>content</code>.</li>
+<li>Resolving real publisher URLs needs about one extra request per article, so those runs take longer.</li>
+<li>A website without a feed, or one that refuses automated requests, is reported in the run summary and skipped. It costs nothing.</li>
+</ul>
+<h2>Cost</h2>
+<p>You pay per article saved ($1.30 per 1,000 articles) plus a tiny start fee, and you can set a maximum cost per run. Sources that fail cost nothing.</p>
+<p>👉 Try it: <strong><a href="https://apify.com/viable_crewel/google-news-rss-scraper">Google News &amp; RSS Feed Scraper</a></strong></p>
+<div class="cta"><strong>Google News Scraper: Search, Topics &amp; Any RSS Feed</strong><br>Scrape Google News by keyword, topic or top headlines in any country and language, plus any RSS, Atom or JSON feed. Past the 100-result limit, real publisher URLs, new-articles-only monitoring....<br><a class="btn" href="https://apify.com/viable_crewel/google-news-rss-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/google-news-rss-scraper/google-news-api-alternative/">Google News API Alternative - Get Google News Results as JSON (Free RSS + Real Publisher URLs)</a></li><li><a href="https://kuraihinote.github.io/google-news-rss-scraper/brand-mention-monitoring/">Monitor News Mentions of Your Brand or Competitors (Google News + RSS, Slack Alerts)</a></li><li><a href="https://kuraihinote.github.io/google-news-rss-scraper/news-dataset-for-nlp/">Build a News Dataset for NLP or Sentiment Analysis (Google News + RSS, Python)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

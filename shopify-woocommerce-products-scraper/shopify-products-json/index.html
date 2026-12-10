@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopify products.json - Export Any Shopify Store&#x27;s Products to CSV</title>
+<meta name="description" content="How the public /products.json endpoint works on Shopify stores, its limits, and how to export full catalogs (plus WooCommerce stores) to a spreadsheet.">
+<link rel="canonical" href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/shopify-products-json/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shopify products.json - Export Any Shopify Store&#x27;s Products to CSV">
+<meta property="og:description" content="How the public /products.json endpoint works on Shopify stores, its limits, and how to export full catalogs (plus WooCommerce stores) to a spreadsheet.">
+<meta property="og:url" content="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/shopify-products-json/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Shopify products.json - Export Any Shopify Store&#x27;s Products to CSV</h1>
+<p class="lede">How the public /products.json endpoint works on Shopify stores, its limits, and how to export full catalogs (plus WooCommerce stores) to a spreadsheet.</p>
+<div class="cta"><strong>Shopify &amp; WooCommerce Scraper: Products, Prices &amp; Stock</strong><br>Scrape all products from any Shopify or WooCommerce store: title, price, sale price, stock, SKU, variants, images, description, vendor and category, in one format for both platforms. Paste store...<br><a class="btn" href="https://apify.com/viable_crewel/shopify-woocommerce-products-scraper">Open the tool on Apify</a></div>
+<p>Most Shopify stores expose their public catalog at <code>https://&lt;store&gt;/products.json</code>. It's the same data the storefront shows, no API key needed.</p>
+<h2>The endpoint</h2>
+<pre><code class="language-python">import requests
+
+def shopify_products(store):
+    page = 1
+    while True:
+        r = requests.get(f&quot;https://{store}/products.json&quot;, params={&quot;limit&quot;: 250, &quot;page&quot;: page}, timeout=30)
+        r.raise_for_status()
+        items = r.json()[&quot;products&quot;]
+        if not items:
+            break
+        yield from items
+        page += 1
+
+for p in shopify_products(&quot;www.allbirds.com&quot;):
+    print(p[&quot;title&quot;], p[&quot;variants&quot;][0][&quot;price&quot;])
+</code></pre>
+<p>Things to know:</p>
+<ul>
+<li><code>limit</code> maxes out at 250 per page.</li>
+<li>Prices are per <strong>variant</strong> (size, colour). Each product has a <code>variants</code> list.</li>
+<li><code>compare_at_price</code> is the "was" price, so a sale is <code>compare_at_price &gt; price</code>.</li>
+<li>Some stores disable the endpoint or put it behind bot protection. Respect that.</li>
+<li>Be gentle: one page at a time, with pauses.</li>
+</ul>
+<h2>Ready-made, with WooCommerce too</h2>
+<p>The <strong><a href="https://apify.com/viable_crewel/shopify-woocommerce-products-scraper">Shopify &amp; WooCommerce Products Scraper</a></strong> does the paging, detects whether a store runs Shopify or WooCommerce (it uses WooCommerce's public Store API), and returns one schema for both:</p>
+<ul>
+<li><code>title</code>, <code>price</code>, <code>maxPrice</code>, <code>compareAtPrice</code>, <code>currency</code>, <code>onSale</code>, <code>available</code>;</li>
+<li><code>vendor</code>, <code>category</code>, <code>tags</code>, <code>sku</code>;</li>
+<li><code>variants</code>, <code>options</code>, <code>imageUrl</code>, <code>images</code>, <code>description</code>;</li>
+<li><code>createdAt</code>, <code>updatedAt</code>, <code>url</code>.</li>
+</ul>
+<p>Inputs:</p>
+<ul>
+<li><strong>Store URLs</strong>: several stores per run.</li>
+<li><strong>Max products per store</strong>.</li>
+<li><strong>One row per variant</strong>: for SKU-level price lists.</li>
+<li><strong>Only in-stock products</strong> and <strong>Keywords</strong>: to filter.</li>
+</ul>
+<pre><code class="language-bash">curl -X POST &quot;https://api.apify.com/v2/acts/viable_crewel~shopify-woocommerce-products-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN&amp;format=csv&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;startUrls&quot;:[&quot;https://www.allbirds.com&quot;],&quot;maxProductsPerStore&quot;:1000,&quot;oneRowPerVariant&quot;:true}' -o products.csv
+</code></pre>
+<p>Price: $0.80 per 1,000 products. Stores that block automated access are skipped, not worked around.</p>
+<div class="cta"><strong>Shopify &amp; WooCommerce Scraper: Products, Prices &amp; Stock</strong><br>Scrape all products from any Shopify or WooCommerce store: title, price, sale price, stock, SKU, variants, images, description, vendor and category, in one format for both platforms. Paste store...<br><a class="btn" href="https://apify.com/viable_crewel/shopify-woocommerce-products-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/">How to Export All Products from a Shopify or WooCommerce Store to CSV</a></li><li><a href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/competitor-price-monitoring/">Competitor Price Monitoring for Shopify and WooCommerce Stores (No Code)</a></li><li><a href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/woocommerce-store-api-products/">Export Products from Any WooCommerce Store (Store API, No Keys)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

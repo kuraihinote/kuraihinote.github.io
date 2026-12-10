@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor Price Monitoring for Shopify and WooCommerce Stores (No Code)</title>
+<meta name="description" content="Track competitors&#x27; prices, discounts and stock every day, and get a sheet of what changed, for any Shopify or WooCommerce store.">
+<link rel="canonical" href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/competitor-price-monitoring/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Competitor Price Monitoring for Shopify and WooCommerce Stores (No Code)">
+<meta property="og:description" content="Track competitors&#x27; prices, discounts and stock every day, and get a sheet of what changed, for any Shopify or WooCommerce store.">
+<meta property="og:url" content="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/competitor-price-monitoring/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Competitor Price Monitoring for Shopify and WooCommerce Stores (No Code)</h1>
+<p class="lede">Track competitors&#x27; prices, discounts and stock every day, and get a sheet of what changed, for any Shopify or WooCommerce store.</p>
+<div class="cta"><strong>Shopify &amp; WooCommerce Scraper: Products, Prices &amp; Stock</strong><br>Scrape all products from any Shopify or WooCommerce store: title, price, sale price, stock, SKU, variants, images, description, vendor and category, in one format for both platforms. Paste store...<br><a class="btn" href="https://apify.com/viable_crewel/shopify-woocommerce-products-scraper">Open the tool on Apify</a></div>
+<p>If you sell online, your competitors' prices and stock change weekly, and price tracking tools are often priced for big retailers. Most independent stores run on Shopify or WooCommerce, which both publish their catalog in a machine-readable form. Here's a simple daily price tracker built on that.</p>
+<h2>1. Collect the catalogs daily</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/shopify-woocommerce-products-scraper">Shopify &amp; WooCommerce Products Scraper</a></strong>.</li>
+<li>Add competitor store URLs to <strong>Store URLs</strong>. Shopify and WooCommerce can be mixed.</li>
+<li>Turn on <strong>One row per variant</strong> if they sell sizes or colours at different prices.</li>
+<li>Optional: narrow it with <strong>Keywords</strong> (e.g. <code>running shoe</code>).</li>
+<li>Save as a task and add a daily <strong>Schedule</strong>.</li>
+</ol>
+<p>Each row has <code>storeName</code>, <code>title</code>, <code>variantTitle</code>, <code>sku</code>, <code>price</code>, <code>compareAtPrice</code>, <code>onSale</code>, <code>available</code>, <code>currency</code> and <code>url</code>.</p>
+<h2>2. Find what changed</h2>
+<pre><code class="language-python">from apify_client import ApifyClient
+import pandas as pd
+
+client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+runs = client.task(&quot;YOUR_TASK_ID&quot;).runs().list(desc=True, limit=2).items
+today, yesterday = (pd.DataFrame(client.dataset(r[&quot;defaultDatasetId&quot;]).iterate_items()) for r in runs)
+
+key = [&quot;storeName&quot;, &quot;productId&quot;, &quot;variantId&quot;]
+m = today.merge(yesterday, on=key, suffixes=(&quot;&quot;, &quot;_prev&quot;))
+changed = m[(m.price != m.price_prev) | (m.available != m.available_prev)]
+print(changed[[&quot;storeName&quot;, &quot;title&quot;, &quot;variantTitle&quot;, &quot;price_prev&quot;, &quot;price&quot;, &quot;available&quot;]])
+</code></pre>
+<h2>3. Send it somewhere</h2>
+<p>Write <code>changed</code> to Google Sheets or Slack, or run the comparison from a webhook that fires when the daily run finishes (task → <strong>Integrations</strong>).</p>
+<h2>Ideas</h2>
+<ul>
+<li>Count products with <code>onSale</code> = true per store to see who is discounting.</li>
+<li>Alert when a competitor's bestseller goes out of stock (<code>available</code> false).</li>
+<li>Watch <code>createdAt</code> for new product launches.</li>
+</ul>
+<p>Price: $0.80 per 1,000 products, so a 2,000-variant competitor costs under 2 cents a day.</p>
+<div class="cta"><strong>Shopify &amp; WooCommerce Scraper: Products, Prices &amp; Stock</strong><br>Scrape all products from any Shopify or WooCommerce store: title, price, sale price, stock, SKU, variants, images, description, vendor and category, in one format for both platforms. Paste store...<br><a class="btn" href="https://apify.com/viable_crewel/shopify-woocommerce-products-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/">How to Export All Products from a Shopify or WooCommerce Store to CSV</a></li><li><a href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/shopify-products-json/">Shopify products.json - Export Any Shopify Store&#x27;s Products to CSV</a></li><li><a href="https://kuraihinote.github.io/shopify-woocommerce-products-scraper/woocommerce-store-api-products/">Export Products from Any WooCommerce Store (Store API, No Keys)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>

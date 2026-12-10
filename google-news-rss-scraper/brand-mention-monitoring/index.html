@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor News Mentions of Your Brand or Competitors (Google News + RSS, Slack Alerts)</title>
+<meta name="description" content="Get every new news article that mentions your company, product or competitors, deduplicated, in Slack or a spreadsheet, without a media monitoring subscription.">
+<link rel="canonical" href="https://kuraihinote.github.io/google-news-rss-scraper/brand-mention-monitoring/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Monitor News Mentions of Your Brand or Competitors (Google News + RSS, Slack Alerts)">
+<meta property="og:description" content="Get every new news article that mentions your company, product or competitors, deduplicated, in Slack or a spreadsheet, without a media monitoring subscription.">
+<meta property="og:url" content="https://kuraihinote.github.io/google-news-rss-scraper/brand-mention-monitoring/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--bg:#fff;--card:#f6f7f9;--accent:#0b63ce;--border:#e3e5e8}
+@media (prefers-color-scheme:dark){:root{--fg:#e8eaed;--muted:#9aa0a6;--bg:#121314;--card:#1c1d1f;--accent:#6ea8fe;--border:#2c2e31}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+main,header,footer{max-width:780px;margin:0 auto;padding:0 20px}header{padding-top:18px;font-size:15px}header a{color:var(--muted);text-decoration:none}
+h1{font-size:2rem;line-height:1.25;margin:28px 0 10px}h2{margin-top:2em;font-size:1.35rem}a{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}.cta{display:block;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:22px 0}
+.cta a.btn{display:inline-block;margin-top:6px;background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:600}
+pre{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto;font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.cards{display:grid;gap:16px;margin:24px 0}.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.card h2{margin:0 0 6px;font-size:1.2rem}
+.card ul{margin:8px 0 0;padding-left:20px}.related{border-top:1px solid var(--border);margin-top:36px;padding-top:12px}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--border);margin-top:48px;padding-top:14px;padding-bottom:40px}
+</style>
+</head>
+<body>
+<header><a href="https://kuraihinote.github.io/">Kurai Hinote &middot; data tools on Apify</a></header>
+<main>
+<h1>Monitor News Mentions of Your Brand or Competitors (Google News + RSS, Slack Alerts)</h1>
+<p class="lede">Get every new news article that mentions your company, product or competitors, deduplicated, in Slack or a spreadsheet, without a media monitoring subscription.</p>
+<div class="cta"><strong>Google News Scraper: Search, Topics &amp; Any RSS Feed</strong><br>Scrape Google News by keyword, topic or top headlines in any country and language, plus any RSS, Atom or JSON feed. Past the 100-result limit, real publisher URLs, new-articles-only monitoring....<br><a class="btn" href="https://apify.com/viable_crewel/google-news-rss-scraper">Open the tool on Apify</a></div>
+<p>Google Alerts is free but unreliable, and media-monitoring suites cost hundreds a month. For most teams, "tell me when we're in the news" can be done with Google News search plus a few RSS feeds.</p>
+<h2>Setup</h2>
+<ol>
+<li>Open the <strong><a href="https://apify.com/viable_crewel/google-news-rss-scraper">Google News &amp; RSS Feed Scraper</a></strong>.</li>
+<li>In <strong>Google News search queries</strong>, add one query per brand, using quotes for exact names:</li>
+<li><code>"Acme Robotics"</code></li>
+<li><code>"Acme Robotics" OR "AcmeBot"</code></li>
+<li><code>"Competitor Inc" -jobs</code></li>
+<li>Optional: add trade-press feeds to <strong>RSS / Atom feed URLs</strong> and set <strong>Must contain words</strong> to your brand name so only matching items are kept.</li>
+<li>Set <strong>Language</strong> and <strong>Country</strong> for the markets you care about.</li>
+<li>Turn on <strong>Only new articles (monitoring mode)</strong>, so each run returns only articles it hasn't delivered before.</li>
+<li>Save as a task and schedule it hourly or daily.</li>
+</ol>
+<h2>Alerts</h2>
+<p>Under the task's <strong>Integrations</strong>, connect Slack or a webhook. Each new item carries <code>title</code>, <code>publisher</code>, <code>publishedAt</code>, <code>description</code>, the publisher <code>url</code>, and <code>input</code> (which query matched), so you can route mentions of different brands to different channels.</p>
+<pre><code class="language-python">from apify_client import ApifyClient
+import requests
+
+def on_run(payload):
+    client = ApifyClient(&quot;YOUR_APIFY_TOKEN&quot;)
+    for a in client.dataset(payload[&quot;resource&quot;][&quot;defaultDatasetId&quot;]).iterate_items():
+        requests.post(SLACK_WEBHOOK, json={&quot;text&quot;: f'*{a[&quot;publisher&quot;]}*: {a[&quot;title&quot;]}\n{a[&quot;url&quot;]}'})
+</code></pre>
+<h2>Extras</h2>
+<ul>
+<li>Turn on <strong>Resolve real publisher URLs</strong> to get the article's own URL instead of a Google redirect.</li>
+<li><code>relatedArticles</code> lists other outlets covering the same story: a quick measure of reach.</li>
+<li>Keep every run's dataset to chart mentions per week.</li>
+</ul>
+<p>Price: $1.30 per 1,000 articles. With monitoring on, you pay only for new ones.</p>
+<div class="cta"><strong>Google News Scraper: Search, Topics &amp; Any RSS Feed</strong><br>Scrape Google News by keyword, topic or top headlines in any country and language, plus any RSS, Atom or JSON feed. Past the 100-result limit, real publisher URLs, new-articles-only monitoring....<br><a class="btn" href="https://apify.com/viable_crewel/google-news-rss-scraper">Open the tool on Apify</a></div>
+<div class="related"><h2>More guides for this tool</h2><ul><li><a href="https://kuraihinote.github.io/google-news-rss-scraper/">How to Scrape Google News to CSV (More Than 100 Results, No API Key)</a></li><li><a href="https://kuraihinote.github.io/google-news-rss-scraper/google-news-api-alternative/">Google News API Alternative - Get Google News Results as JSON (Free RSS + Real Publisher URLs)</a></li><li><a href="https://kuraihinote.github.io/google-news-rss-scraper/news-dataset-for-nlp/">Build a News Dataset for NLP or Sentiment Analysis (Google News + RSS, Python)</a></li></ul></div>
+</main>
+<footer>
+Guides written with AI assistance and checked against the live tools. Tools by <a href="https://apify.com/viable_crewel">Kurai Hinote on Apify</a> &middot; example code on <a href="https://github.com/kuraihinote">GitHub</a>.
+</footer>
+</body>
+</html>
